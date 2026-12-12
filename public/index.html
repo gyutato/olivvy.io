@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>olivvy</title>
+<meta name="description" content="olivvy의 홈페이지. 옮긴 글과 만든 것들의 기록.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@700&family=Noto+Sans+KR:wght@500;700;800;900&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* 번역글 페이지와 같은 전자잉크 팔레트: 4비트(16단계) 회색 중 0x11 단위 값만 쓴다.
+   번역글 페이지는 artifact 사본이라 공용 CSS로 빼지 않고 값을 그대로 맞춘다. */
+:root{color-scheme:light dark;--paper:light-dark(#eeeeee,#111111);--ink:light-dark(#111111,#eeeeee);--mid:light-dark(#555555,#aaaaaa);--faint:light-dark(#999999,#666666);--fill:light-dark(#dddddd,#333333);--px:"Silkscreen",ui-monospace,Menlo,monospace;--fs:14px}
+/* 글자 크기 기준(번역글 페이지와 같음): 모바일 14px, 폭 768px 이상 16px. 픽셀 라벨도 이 비율을 따른다 */
+@media (min-width:768px){:root{--fs:16px}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 전자잉크는 부드럽게 움직이지 못한다: 전환, 애니메이션, 그림자 없음 */
+*{box-sizing:border-box;min-width:0;transition:none!important;animation:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:500 var(--fs)/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+::selection{background:var(--ink);color:var(--paper)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* 기기 상태 표시줄과 아래 막대: 번역글 페이지의 header/footer 막대와 같은 틀 */
+.bar{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));font:400 calc(var(--fs) * 11 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+header.bar{border-bottom:2px solid var(--ink);padding-top:max(8px,env(safe-area-inset-top,0px))}
+footer.bar{border-top:2px solid var(--ink);padding-bottom:max(8px,env(safe-area-inset-bottom,0px));color:var(--mid);font-size:calc(var(--fs) * 9 / 14)}
+.gap{flex:1}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 16px 64px}
+
+/* 대문: 이름을 표지와 같은 크기의 디더링 점으로 그린다(아래 스크립트). 그리기 전과 스크립트가 없을 때는 글자 그대로 */
+.hero{position:relative;margin:0}
+.hero canvas{display:none;color:var(--ink)}
+.hero.drawn canvas{display:block}
+.hero .name{display:block;font:900 clamp(64px,18vw,168px)/1 "Noto Sans KR",sans-serif;letter-spacing:-.02em}
+.hero.drawn .name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+section{margin-top:56px}
+.hero + section{margin-top:40px}
+/* 섹션 라벨: 오른쪽 점선은 번역글 페이지 진행 막대와 같은 점 디더링 */
+.label{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:400 calc(var(--fs) * 11 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+.label .ko{font:700 1em/1 "Noto Sans KR",sans-serif;letter-spacing:0;text-transform:none;color:var(--mid)}
+.label .rule{flex:1;height:10px;background:conic-gradient(at 1px 1px,transparent 75%,var(--ink) 0) 0 0/3px 3px}
+.label .n{font-variant-numeric:tabular-nums}
+
+/* 서재: 글마다 디더링 표지. 누르거나 올리면 줄 전체가 즉시 반전된다 */
+.shelf{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.shelf a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;padding:16px 10px;border-bottom:2px solid var(--ink);background:var(--paper);color:var(--ink);text-decoration:none}
+.shelf a:hover,.shelf a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+/* 표지 셀 30x40을 정수 배율(3px)로 그려야 점이 고르게 찍힌다 */
+.cover{position:relative;display:block;border:2px solid currentColor}
+.cover .dither{display:block;width:90px;height:120px;fill:currentColor}
+.cover .no{position:absolute;left:-2px;bottom:-2px;padding:4px 6px 3px;background:var(--ink);color:var(--paper);font:400 calc(var(--fs) * 8 / 14)/1 var(--px);letter-spacing:.04em}
+.shelf a:hover .no,.shelf a:focus-visible .no{background:var(--paper);color:var(--ink)}
+.meta{display:flex;flex-direction:column;gap:6px;padding-top:2px}
+.kicker{font:400 calc(var(--fs) * 9 / 14)/1.4 var(--px);letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
+.title{font-size:1.25em;font-weight:900;line-height:1.3;word-break:keep-all}
+.desc{font-size:.88em;line-height:1.6;color:var(--mid);word-break:keep-all}
+.shelf a:hover :is(.kicker,.desc),.shelf a:focus-visible :is(.kicker,.desc){color:inherit}
+
+.about p{margin:0 0 .35em;word-break:keep-all}
+/* 관심사: 키워드를 배지로 두어 단어 중간이 아니라 배지 단위로 줄이 바뀌게 한다 */
+/* 관심사 제목: 터미널 프롬프트. 전자잉크라 커서는 깜빡이지 않고 그 자리에 멈춰 있다 */
+.about .prompt{margin:14px 0 0;font:700 .9em/1.4 "Nanum Gothic Coding",ui-monospace,Menlo,monospace}
+.prompt .cursor{display:inline-block;width:.6em;height:1.15em;margin-left:.2em;background:var(--ink);vertical-align:-.22em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:6px 0 0;padding:0}
+.tags li{padding:3px 8px;border:2px solid var(--ink);font-size:.88em;font-weight:700;line-height:1.4;white-space:nowrap}
+.links{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.links a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;padding:0 10px;border-bottom:2px solid var(--ink);text-decoration:none}
+.links a:hover,.links a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.links .k{font:400 calc(var(--fs) * 10 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+.links .v{font-weight:700;font-size:.9em}
+
+/* 화면 전체 새로고침: 반전된 화면, 검정, 흰색 순으로 한 번씩 */
+#refresh{position:fixed;inset:0;z-index:10;display:none;pointer-events:none}
+#refresh[data-phase]{display:block}
+#refresh[data-phase=ink]{background:var(--ink)}
+#refresh[data-phase=paper]{background:var(--paper)}
+html.negative{filter:invert(1)}
+
+@media (max-width:520px){
+  main{padding:32px 16px 48px}
+  section{margin-top:44px}
+  .shelf a{gap:14px;padding:14px 6px}
+  .cover .dither{width:60px;height:80px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+<span>olivvy.io</span>
+<span class="gap"></span>
+<time id="clock"></time>
+</header>
+
+<main>
+<h1 class="hero"><canvas aria-hidden="true"></canvas><span class="name">olivvy</span></h1>
+
+<section aria-labelledby="t-about">
+<h2 class="label" id="t-about"><span>About</span><span class="ko">소개</span><span class="rule" aria-hidden="true"></span></h2>
+<div class="about" lang="en">
+<p>Software engineer based in South Korea, currently @NAVER.</p>
+<p>Deeply enthusiastic about recording, tracking, and reflecting on just about anything.</p>
+<p class="prompt"><span aria-hidden="true">&gt; </span>currently interested in:<span class="cursor" aria-hidden="true"></span></p>
+<ul class="tags">
+<li>Personal Knowledge Management</li>
+<li>Systems Thinking</li>
+<li>Multi-agent Orchestration</li>
+</ul>
+</div>
+<ul class="links">
+<li><a href="https://github.com/gyutato"><span class="k">GitHub</span><span class="v">github.com/gyutato ↗</span></a></li>
+</ul>
+</section>
+
+<section aria-labelledby="t-translations">
+<h2 class="label" id="t-translations"><span>Translations</span><span class="ko">번역</span><span class="rule" aria-hidden="true"></span><span class="n">01</span></h2>
+<ul class="shelf">
+<li><a href="/blog/translations/context-and-multi-agent/">
+<span class="cover" aria-hidden="true"><svg class="dither" viewBox="0 0 30 40" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h30v1h-30zM0 1h30v1h-30zM0 2h30v1h-30zM1 3h3v1h-3zM5 3h3v1h-3zM9 3h3v1h-3zM13 3h3v1h-3zM17 3h1v1h-1zM19 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM0 4h30v1h-30zM0 5h2v1h-2zM3 5h3v1h-3zM7 5h3v1h-3zM11 5h3v1h-3zM15 5h3v1h-3zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM0 6h30v1h-30zM1 7h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM0 8h30v1h-30zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM0 10h30v1h-30zM1 11h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM29 11h1v1h-1zM0 12h30v1h-30zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM21 13h1v1h-1zM23 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h1v1h-1zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h3v1h-3zM10 14h3v1h-3zM14 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM0 16h3v1h-3zM4 16h3v1h-3zM8 16h3v1h-3zM12 16h3v1h-3zM16 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM19 19h1v1h-1zM23 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM21 21h1v1h-1zM25 21h1v1h-1zM29 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM16 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM3 23h1v1h-1zM7 23h1v1h-1zM11 23h1v1h-1zM15 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM22 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM1 25h1v1h-1zM5 25h1v1h-1zM9 25h1v1h-1zM13 25h1v1h-1zM17 25h1v1h-1zM21 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM1 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM14 30h1v1h-1zM18 30h1v1h-1zM22 30h1v1h-1zM26 30h1v1h-1zM0 32h1v1h-1zM2 32h1v1h-1zM4 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM20 32h1v1h-1zM24 32h1v1h-1zM28 32h1v1h-1zM2 34h1v1h-1zM6 34h1v1h-1zM10 34h1v1h-1zM14 34h1v1h-1zM0 36h1v1h-1zM4 36h1v1h-1zM8 36h1v1h-1zM12 36h1v1h-1zM16 36h1v1h-1z"/></svg><span class="no">No.01</span></span>
+<span class="meta">
+<span class="kicker">Yi Yang · 2026.03-04</span>
+<span class="title">컨텍스트와 멀티 에이전트</span>
+<span class="desc">「Chat-bot에서 Agentic을 거쳐 미래로: 고전적인 확장 난제」와 「왜 멀티 에이전트가 필요한가?」를 한국어로 옮겼어요.</span>
+</span>
+</a></li>
+</ul>
+</section>
+</main>
+
+<footer class="bar">
+<span>© 2026 olivvy</span>
+<span class="gap"></span>
+<span>Last refresh 2026.12.12</span>
+</footer>
+
+<div id="refresh" aria-hidden="true"></div>
+
+<script>
+{
+  // 대문: 이름을 표지와 같은 Bayer 4x4(16단계, 4비트 회색과 같은 수) 디더링 점으로 그린다.
+  // 글자 위쪽은 꽉 차고 아래로 갈수록 성겨지며, 오른쪽 아래로 옅은 점 그림자가 진다.
+  const hero = document.querySelector('.hero');
+  const cv = hero.querySelector('canvas');
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const NAME = 'olivvy', FONT = '"Noto Sans KR", sans-serif';
+  const S = 4;          // 한 칸을 S x S로 나눠 글자가 덮은 비율을 잰다
+  const SHADOW = 2;     // 그림자 거리(칸)
+  let drawn = '';
+  const drawHero = async () => {
+    await document.fonts.load(`900 100px ${FONT}`);
+    const cell = matchMedia('(max-width: 520px)').matches ? 2 : 3;  // 표지와 같은 점 크기
+    const cols = Math.floor(hero.clientWidth / cell);
+    const dpr = window.devicePixelRatio || 1;
+    const dot = Math.max(1, Math.round(cell * dpr));  // 점이 고르게 찍히도록 실제 픽셀은 정수
+    const ink = getComputedStyle(cv).color;
+    const key = [cols, cell, dot, ink].join();
+    if (!cols || key === drawn) return;
+    drawn = key;
+
+    const m = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    m.font = `900 100px ${FONT}`;
+    const size = Math.min((cols - SHADOW - 1) / m.measureText(NAME).width * 100, 168 / cell) * S;
+    m.font = `900 ${size}px ${FONT}`;
+    const mt = m.measureText(NAME);
+    const asc = mt.actualBoundingBoxAscent, textRows = Math.ceil((asc + mt.actualBoundingBoxDescent) / S);
+    const rows = textRows + SHADOW + 1;
+    m.canvas.width = cols * S;
+    m.canvas.height = rows * S;
+    m.font = `900 ${size}px ${FONT}`;  // 캔버스 크기를 바꾸면 글꼴 설정이 초기화된다
+    m.fillText(NAME, mt.actualBoundingBoxLeft, asc);
+    const px = m.getImageData(0, 0, cols * S, rows * S).data;
+    const cover = new Float32Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let a = 0;
+      for (let y = 0; y < S; y++) {
+        const base = ((r * S + y) * cols * S + c * S) * 4 + 3;
+        for (let x = 0; x < S; x++) a += px[base + x * 4];
+      }
+      cover[r * cols + c] = a / (S * S * 255);
+    }
+
+    cv.width = cols * dot;
+    cv.height = rows * dot;
+    cv.style.width = `${cols * dot / dpr}px`;
+    cv.style.height = `${rows * dot / dpr}px`;
+    const g = cv.getContext('2d');
+    g.fillStyle = ink;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const body = cover[r * cols + c] * (1 - 0.62 * r / Math.max(1, textRows - 1));
+      const shade = r >= SHADOW && c >= SHADOW ? cover[(r - SHADOW) * cols + c - SHADOW] * 0.2 : 0;
+      if (Math.max(body, shade) * 16 > BAYER[r & 3][c & 3] + 0.5) g.fillRect(c * dot, r * dot, dot, dot);
+    }
+    hero.classList.add('drawn');
+  };
+  drawHero();
+  new ResizeObserver(() => drawHero()).observe(hero);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawHero());
+
+  // 상태 표시줄 시계: 전자잉크답게 초는 없이 분이 바뀔 때만 다시 그린다
+  const clock = document.getElementById('clock');
+  const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const pad = (v) => String(v).padStart(2, '0');
+  const tick = () => {
+    const now = new Date();
+    clock.textContent = `${pad(now.getMonth() + 1)}.${pad(now.getDate())} ${DAYS[now.getDay()]} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    clock.dateTime = now.toISOString();
+    setTimeout(tick, 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 50);
+  };
+  tick();
+
+  // 같은 탭에서 다른 페이지로 넘어갈 때 전체 새로고침처럼 한 번 깜빡인다
+  const flash = document.getElementById('refresh');
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const step = (fn, ms) => new Promise((r) => setTimeout(() => { fn(); r(); }, ms));
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download') || reduce.matches) return;
+    const url = new URL(a.href, location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    e.preventDefault();
+    root.classList.add('negative');
+    await step(() => { root.classList.remove('negative'); flash.dataset.phase = 'ink'; }, 70);
+    await step(() => { flash.dataset.phase = 'paper'; }, 70);
+    await step(() => location.assign(url.href), 70);
+  });
+  // 뒤로 가기로 돌아왔을 때 깜빡임이 남아 있지 않게
+  addEventListener('pageshow', () => { root.classList.remove('negative'); delete flash.dataset.phase; });
+}
+</script>
+</body>
+</html>

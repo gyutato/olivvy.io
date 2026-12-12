@@ -1,0 +1,19 @@
+{
+	# Ubuntu 패키지(2.6.2)의 ZeroSSL fallback은 더 이상 동작하지 않으므로 Let's Encrypt만 사용
+	cert_issuer acme
+}
+
+olivvy.io {
+	root * /var/www/olivvy.io
+	encode gzip
+
+	# 번역 목록은 아직 따로 페이지가 없고 홈페이지에 있다
+	@translations_index path /blog/translations /blog/translations/
+	redir @translations_index /#t-translations 302
+
+	file_server
+}
+
+www.olivvy.io {
+	redir https://olivvy.io{uri} permanent
+}
