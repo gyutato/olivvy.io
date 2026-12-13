@@ -11,6 +11,10 @@ olivvy.io {
 	@translations_index path /blog/translations /blog/translations/
 	redir @translations_index /#t-translations 302
 
+	# 프로젝트 목록도 홈페이지에 있다
+	@projects_index path /projects /projects/
+	redir @projects_index /#t-projects 302
+
 	file_server
 }
 

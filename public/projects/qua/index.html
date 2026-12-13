@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QUA · olivvy</title>
+<meta name="description" content="QUA(Questionably Useful Agents): agent에게 맡기는 작업이 항상 같은 틀을 거치게 하는 환경.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@700&family=Noto+Sans+KR:wght@500;700;800;900&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* 홈페이지, 번역글과 같은 전자잉크 팔레트와 글자 크기 기준. 공용 CSS로 빼지 않고 값을 그대로 맞춘다 */
+:root{color-scheme:light dark;--paper:light-dark(#eeeeee,#111111);--ink:light-dark(#111111,#eeeeee);--mid:light-dark(#555555,#aaaaaa);--faint:light-dark(#999999,#666666);--fill:light-dark(#dddddd,#333333);--px:"Silkscreen",ui-monospace,Menlo,monospace;--fs:14px}
+@media (min-width:768px){:root{--fs:16px}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;transition:none!important;animation:none!important;box-shadow:none!important;text-shadow:none!important;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:500 var(--fs)/1.65 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+::selection{background:var(--ink);color:var(--paper)}
+
+/* 기기 막대: 홈과 같은 틀. 왼쪽 이름표는 홈의 프로젝트 목록으로 돌아간다 */
+.bar{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));font:400 calc(var(--fs) * 11 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+header.bar{border-bottom:2px solid var(--ink);padding-top:max(8px,env(safe-area-inset-top,0px))}
+footer.bar{border-top:2px solid var(--ink);padding-bottom:max(8px,env(safe-area-inset-bottom,0px));color:var(--mid);font-size:calc(var(--fs) * 9 / 14)}
+.gap{flex:1}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.home{display:flex;align-items:center;min-height:44px;padding:0 8px;margin:-8px 0 -8px -8px;text-decoration:none}
+.home:hover,.home:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 16px 64px}
+p,li,td,th,h1{word-break:keep-all;overflow-wrap:anywhere}
+
+/* 머리: 픽셀 라벨, 이름, 한 문단 소개 */
+.kicker{margin:0 0 10px;font:400 calc(var(--fs) * 11 / 14)/1.4 var(--px);letter-spacing:.04em;text-transform:uppercase;color:var(--mid)}
+h1{margin:0 0 .25em;font-size:4em;font-weight:900;line-height:1;letter-spacing:-.02em}
+.lead{margin:0;font-size:1.05em;font-weight:700}
+
+section{margin-top:56px}
+section > p{margin:0 0 .75em}
+.label{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:400 calc(var(--fs) * 11 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+.label .ko{font:700 1em/1 "Noto Sans KR",sans-serif;letter-spacing:0;text-transform:none;color:var(--mid)}
+.label .rule{flex:1;height:10px;background:conic-gradient(at 1px 1px,transparent 75%,var(--ink) 0) 0 0/3px 3px}
+
+.links{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.links a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;padding:0 10px;border-bottom:2px solid var(--ink);text-decoration:none}
+.links a:hover,.links a:focus-visible{background:var(--ink);color:var(--paper);outline:none}
+.links .k{font:400 calc(var(--fs) * 10 / 14)/1 var(--px);letter-spacing:.04em;text-transform:uppercase}
+.links .v{font-weight:700;font-size:.9em}
+
+/* 본문 링크: 밑줄, 올리거나 focus하면 반전 (번역글과 같음) */
+.prose a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
+.prose a:hover,.prose a:focus-visible{background:var(--ink);color:var(--paper);text-decoration:none;outline:none}
+strong{font-weight:900}
+code{font-family:"Nanum Gothic Coding",ui-monospace,Menlo,monospace;font-size:.9em;font-weight:700;background:var(--fill);padding:0 .25em;overflow-wrap:anywhere}
+pre{font-family:"Nanum Gothic Coding",ui-monospace,Menlo,monospace;font-size:.82em;font-weight:700;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid var(--ink);padding:.7em .8em;margin:0 0 .9em}
+pre code{background:none;padding:0;font-size:inherit}
+table{border-collapse:collapse;width:100%;font-size:.88em;margin:0 0 1.2em}
+th,td{border:2px solid var(--ink);padding:.4em .55em;text-align:left;vertical-align:top}
+th{background:var(--ink);color:var(--paper);font-weight:800}
+td:first-child{font-weight:700}
+.plain{padding-left:1.3em;margin:0 0 .9em}
+.plain li{margin:0 0 .75em}
+
+/* 계층: 작업 하나가 위에서 아래로 지나는 다섯 칸. 칸 사이 줄은 무엇이 넘어가는지 */
+.layers{list-style:none;margin:0 0 1.2em;padding:0;border-bottom:2px solid var(--ink)}
+.layers li{border-top:2px solid var(--ink)}
+.layers .layer{display:grid;grid-template-columns:2.4em 6.2em minmax(0,1fr);align-items:stretch}
+.layers .no{display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);font:400 calc(var(--fs) * 10 / 14)/1 var(--px);font-variant-numeric:tabular-nums}
+.layers .name{padding:.6em .7em;font-weight:900}
+.layers .what{padding:.6em .7em .6em 0;font-size:.92em}
+.layers .what span{display:block}
+.layers .via{padding:.3em .7em .3em 3.1em;border-top:1px solid var(--faint);color:var(--mid);font-size:.85em}
+.layers .via + .layer,.layers .layer + .layer{border-top-width:2px}
+.layers .ends{padding:.45em .7em;font-weight:700;font-size:.92em}
+
+#refresh{position:fixed;inset:0;z-index:10;display:none;pointer-events:none}
+#refresh[data-phase]{display:block}
+#refresh[data-phase=ink]{background:var(--ink)}
+#refresh[data-phase=paper]{background:var(--paper)}
+html.negative{filter:invert(1)}
+
+@media (max-width:520px){
+  main{padding:32px 16px 48px}
+  section{margin-top:44px}
+  h1{font-size:3.4em}
+  .layers .layer{grid-template-columns:2.4em minmax(0,1fr)}
+  .layers .name{padding-bottom:0}
+  .layers .what{grid-column:2;padding:.15em .7em .6em}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+<a class="home" href="/#t-projects" aria-label="olivvy.io 홈의 프로젝트 목록으로">olivvy.io</a>
+<span class="gap"></span>
+<time id="clock"></time>
+</header>
+
+<main class="prose">
+<p class="kicker" lang="en">Project · Questionably Useful Agents</p>
+<h1>QUA</h1>
+<p class="lead">agent에게 맡기는 작업이 항상 같은 틀을 거치게 하는 환경이다. coordinator가 작업을 받아 plan을 세우고, context를 효율적으로 유지하도록 필요할 때 worker에게 나눠 맡기며, 끝난 작업은 만들지 않은 쪽이 검사하게 한다.</p>
+<ul class="links">
+<li><a href="https://github.com/gyutato/QUA"><span class="k">GitHub</span><span class="v">github.com/gyutato/QUA ↗</span></a></li>
+</ul>
+
+<section aria-labelledby="t-layers">
+<h2 class="label" id="t-layers"><span>Layers</span><span class="ko">구성</span><span class="rule" aria-hidden="true"></span></h2>
+<p>다섯 계층으로 나뉜다. 작업 하나는 아래처럼 계층을 지나고, 평가 결과는 사용자 승인을 거쳐 정책으로 돌아간다.</p>
+<ol class="layers">
+<li class="ends">사용자 요청</li>
+<li class="layer"><span class="no" aria-hidden="true">01</span><span class="name">기본 경로</span><span class="what">모든 작업을 coordinator로 보낸다</span></li>
+<li class="layer"><span class="no" aria-hidden="true">02</span><span class="name">정책</span><span class="what"><span>invariant 9개: 무엇이 성립해야 하나</span><span><code>delegation.md</code>: 언제 context를 나누나</span></span></li>
+<li class="via">↓ coordinator가 plan을 쓰고 task를 연다</li>
+<li class="layer"><span class="no" aria-hidden="true">03</span><span class="name">상태</span><span class="what"><span>plan 파일: task 표(depends, gate, status, worker, evidence), 완료 기준, Decisions</span><span>brief 파일: worker가 받는 유일한 입력</span></span></li>
+<li class="via">↓ brief 경로 &nbsp; ↑ 보고 (plan에는 coordinator만 쓴다)</li>
+<li class="layer"><span class="no" aria-hidden="true">04</span><span class="name">실행</span><span class="what">subagent, 별도 세션 worker</span></li>
+<li class="via">↓ Claude Code가 transcript를 남긴다</li>
+<li class="layer"><span class="no" aria-hidden="true">05</span><span class="name">평가</span><span class="what"><code>timeline.py</code> → retro 보고 → <code>SKILL.md</code>, <code>delegation.md</code> 수정 제안</span></li>
+<li class="via">↑ 사용자 승인을 거쳐 정책(02)으로 돌아간다 (loop)</li>
+</ol>
+
+<p>QUA는 agent를 역할별 직원을 두고 사용자가 그 역할을 관리하는 회사가 아니라, 필요할 때 능력을 배치하는 운영체제처럼 만들려고 한다. QUA를 운영체제에 빗대면 이렇게 대응한다.</p>
+<table>
+<thead><tr><th>운영체제</th><th>QUA</th></tr></thead>
+<tbody>
+<tr><td>shell, 하나의 입구</td><td>기본 경로</td></tr>
+<tr><td>scheduler 정책</td><td>정책: invariant, <code>delegation.md</code></td></tr>
+<tr><td>process table</td><td>상태: plan의 task 표와 <code>worker</code> 칸</td></tr>
+<tr><td>fork, wait, 결과 수거</td><td>실행: subagent, 별도 세션 worker, 보고</td></tr>
+<tr><td>끝난 process 회수</td><td>실행: task가 끝나면 worker를 닫는다</td></tr>
+<tr><td>공유 library</td><td>skills: coordinator와 worker가 같은 skill을 쓴다</td></tr>
+<tr><td>profiling</td><td>평가: retro</td></tr>
+</tbody>
+</table>
+
+<p>harness를 바꿀 때 그대로 쓰는 것과 다시 쓰는 것은 이렇게 나뉜다.</p>
+<table>
+<thead><tr><th colspan="2">harness 독립: Claude Code를 바꿔도 그대로 쓴다</th></tr></thead>
+<tbody>
+<tr><td>정책</td><td><code>skills/coordinator/SKILL.md</code> invariant, <code>delegation.md</code></td></tr>
+<tr><td>상태</td><td><code>~/.local/state/qua/&lt;project&gt;/</code>의 plan과 brief</td></tr>
+<tr><td>평가(판단)</td><td><code>skills/retro/SKILL.md</code></td></tr>
+<tr><th colspan="2">harness 의존: 바꿀 때 다시 쓴다</th></tr>
+<tr><td>실행</td><td><code>SKILL.md</code>의 "Worker 실행" 섹션</td></tr>
+<tr><td>기본 경로</td><td><code>~/.claude/CLAUDE.md</code> 한 줄, skills symlink</td></tr>
+<tr><td>평가(입력)</td><td><code>skills/retro/scripts/timeline.py</code></td></tr>
+</tbody>
+</table>
+</section>
+
+<section aria-labelledby="t-principles">
+<h2 class="label" id="t-principles"><span>Principles</span><span class="ko">설계 원칙</span><span class="rule" aria-hidden="true"></span></h2>
+<ul class="plain">
+<li><strong>invariant만 정하고 방법은 모델에게 맡긴다.</strong> 절차를 촘촘히 강제하지 않는다.</li>
+<li><strong>특정 개발 방법론(TDD 등)을 강제하지 않는다.</strong> 검증 방법은 task마다 plan에 정한다.</li>
+<li><strong>worker는 직원이 아니라 process다.</strong> 사람은 한 사람의 능력이 한정돼 있어서 직무로 일을 나누지만, 모델 하나는 설계도 구현도 검증도 한다. 모델의 한계는 능력보다 context다. 그래서 역할을 미리 나눠 배정하지 않는다. 일의 양이 많거나 설계, 구현, 검증처럼 목적이 다른 사고가 섞여 context를 나누는 편이 나을 때, 그 작업만 맡는 worker를 띄우고 끝나면 닫는다.</li>
+<li><strong>전문성은 agent가 아니라 skill에 둔다.</strong> 어떤 일의 노하우가 필요해지면 그 일을 맡는 agent를 정의하지 않고, 어느 세션이든 불러 쓰는 skill로 만든다.</li>
+<li><strong>넘길 때는 목적을 먼저 넘긴다.</strong> 역할을 주면 정체성이 무엇을 중요하게 볼지를 어느 정도 대신 정해 주지만, 작업 단위로 넘기면 받는 쪽이 가진 맥락은 넘겨받은 문서뿐이고 판단 기준을 줄 수 있는 건 목적뿐이다. 왜 하는지 모르면 문구를 글자 그대로 지키는 것 말고는 할 수 있는 게 없고, 그러면 상황에 맞게 판단하라고 작업 단위로 나눈 이유가 사라진다.</li>
+<li><strong>사용자는 goal과 그 완료 기준, 사용자가 정할 결정을 승인하고, 어떻게 나눌지는 coordinator가 정한다.</strong> 그 판단은 plan에 남겨 retro로 평가한다.</li>
+<li><strong>harness가 바뀌어도 정책과 상태는 그대로 쓴다.</strong> 바꾸는 건 "Worker 실행" 섹션, 기본 경로, <code>timeline.py</code>뿐이다.</li>
+<li><strong>이미 있는 도구로 되는 건 만들지 않는다.</strong></li>
+</ul>
+</section>
+
+<section aria-labelledby="t-invariants">
+<h2 class="label" id="t-invariants"><span>Invariants</span><span class="rule" aria-hidden="true"></span></h2>
+<p>coordinator가 항상 지키는 아홉 가지다. 그 밖의 방법(task를 어떻게 쪼갤지, worker를 몇 명 띄울지, 무엇으로 검증할지)은 작업에 맞게 판단한다.</p>
+<ol class="plain">
+<li><strong>Triage.</strong> 한 번에 끝나고 설계 판단이 필요 없는 작업(오타, 한 줄 수정, 단순 질문이나 조회)은 직접 처리한다. 그 밖의 작업은 아래를 모두 따른다.</li>
+<li><strong>승인된 plan.</strong> 프로젝트 파일을 바꾸기 전에 plan 파일이 있고 <code>status: approved</code>여야 한다. 승인 전에는 읽기, 조사, 설계 초안만 한다.</li>
+<li><strong>의존성과 gate.</strong> task는 <code>depends</code>의 task가 모두 <code>done</code>일 때만 시작한다. <code>gate: user</code>인 task는 끝나면 멈추고 사용자 확인을 받는다.</li>
+<li><strong>위임은 필요할 때, 작업 단위로 한다.</strong> 역할을 미리 나눠 worker에게 배정하지 않는다. context를 나누는 편이 낫다고 판단될 때, 그 작업만 맡는 worker를 띄우고, 결과가 검사를 통과해 더 보낼 수정이 없으면 닫는다.</li>
+<li><strong>끝난 작업은 만들지 않은 쪽이 한 번 검사한다.</strong> 그 작업을 만들지 않은 fresh context가 목적, spec, 완료 기준, 산출물만 받아 검사한다. 만든 쪽의 추론이나 자기평가는 넘기지 않는다.</li>
+<li><strong>brief는 목적부터 적는다.</strong> worker는 이 대화를 보지 못하고 brief 하나로 일한다. 그래서 무엇을 하라보다 왜 하는지를 먼저 적는다.</li>
+<li><strong>검증 방법은 task마다.</strong> 각 task의 완료 기준과 확인 방법은 plan에 적는다.</li>
+<li><strong>Single writer.</strong> plan 파일은 coordinator만 쓴다. worker는 보고만 하고, coordinator가 확인한 뒤 반영한다.</li>
+<li><strong>증거로 완료.</strong> task는 완료 기준을 채웠다는 증거(검증 결과, 실행 출력)가 plan의 <code>evidence</code>에 기록된 뒤에만 <code>done</code>이다.</li>
+</ol>
+</section>
+
+<section aria-labelledby="t-install">
+<h2 class="label" id="t-install"><span>Install</span><span class="ko">설치</span><span class="rule" aria-hidden="true"></span></h2>
+<p>저장소 최상위에서:</p>
+<pre><code>ln -s "$PWD/skills/coordinator" ~/.claude/skills/coordinator
+ln -s "$PWD/skills/retro" ~/.claude/skills/retro</code></pre>
+<p>모든 작업에 기본으로 적용하려면 <code>~/.claude/CLAUDE.md</code>에 아래 블록을 더한다. 앞뒤 주석은 QUA가 넣은 부분의 경계다. 고치거나 걷어낼 때 이 사이만 건드리면 같은 파일의 다른 지침은 그대로 남는다.</p>
+<pre><code>&lt;!-- BEGIN QUA default path --&gt;
+- 작업을 받으면 coordinator skill을 따른다. coordinator가 맡긴 brief로 띄워진 worker(subagent 포함)는 예외다.
+&lt;!-- END QUA default path --&gt;</code></pre>
+</section>
+
+<section aria-labelledby="t-credits">
+<h2 class="label" id="t-credits"><span>Credits</span><span class="ko">출처</span><span class="rule" aria-hidden="true"></span></h2>
+<p>worker를 역할이 아니라 process로 보는 관점과 운영체제 비유는 <a href="https://x.com/x_cassielcai/status/2130897804314775695">Cassiel Cai의 글</a>에서 가져왔다.</p>
+</section>
+</main>
+
+<footer class="bar">
+<span>© 2026 olivvy</span>
+<span class="gap"></span>
+<span>Last refresh 2026.12.13</span>
+</footer>
+
+<div id="refresh" aria-hidden="true"></div>
+
+<script>
+{
+  // 상태 표시줄 시계: 초는 없이 분이 바뀔 때만 다시 그린다 (홈과 같음)
+  const clock = document.getElementById('clock');
+  const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const pad = (v) => String(v).padStart(2, '0');
+  const tick = () => {
+    const now = new Date();
+    clock.textContent = `${pad(now.getMonth() + 1)}.${pad(now.getDate())} ${DAYS[now.getDay()]} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    clock.dateTime = now.toISOString();
+    setTimeout(tick, 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 50);
+  };
+  tick();
+
+  // 같은 탭에서 다른 페이지로 넘어갈 때 전체 새로고침처럼 한 번 깜빡인다 (홈과 같음)
+  const flash = document.getElementById('refresh');
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const step = (fn, ms) => new Promise((r) => setTimeout(() => { fn(); r(); }, ms));
+  document.addEventListener('click', async (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download') || reduce.matches) return;
+    const url = new URL(a.href, location.href);
+    if (!/^https?:$/.test(url.protocol)) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    e.preventDefault();
+    root.classList.add('negative');
+    await step(() => { root.classList.remove('negative'); flash.dataset.phase = 'ink'; }, 70);
+    await step(() => { flash.dataset.phase = 'paper'; }, 70);
+    await step(() => location.assign(url.href), 70);
+  });
+  addEventListener('pageshow', () => { root.classList.remove('negative'); delete flash.dataset.phase; });
+}
+</script>
+</body>
+</html>

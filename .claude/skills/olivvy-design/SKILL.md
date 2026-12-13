@@ -42,12 +42,14 @@ description: olivvy.io(이 repo) 사이트의 디자인 기조, 토큰, 컴포�
 | 홈페이지 | `public/index.html` | 직접 고친다. CSS와 스크립트가 한 파일에 있다 |
 | 번역글 1 | `public/blog/translations/context-and-multi-agent/index.html` | claude.ai artifact의 사본이다. artifact를 `edit_version`으로 고치고 `read_file`(paths)로 다시 받는다. 사본만 고치면 다음 동기화에서 사라진다 |
 | 번역글 2부터 | `public/blog/translations/<slug>/index.html` | repo 원본이다(2026-12-13 `unhobbling-agent-harnesses`부터). 직접 고친다. 그림 SVG도 이 파일 안에 있다 |
+| 프로젝트 페이지 | `public/projects/<slug>/index.html` | repo 원본이다(2026-12-13 `qua`부터). 직접 고친다. 내용은 그 프로젝트 README에서 가져온다 |
 | 표지 생성기 | `tools/cover.py` | `python3 tools/cover.py`가 표지 SVG를 출력한다 |
 | 웹서버 설정 | `Caddyfile` | 고친 뒤 `/etc/caddy/Caddyfile`로 설치하고 reload |
 | 기계 검사 | `scripts/check.py` (이 skill 안) | 아래 "마감 점검" 참고 |
 
 `public/`은 웹 루트를 그대로 미러링한다. 주소 구조: 홈 `/`, 번역글 `/blog/translations/<slug>/`,
 `/blog/translations/`는 홈의 목록(`/#t-translations`)으로 302.
+프로젝트는 `/projects/<slug>/`(모음 주소라 복수형), `/projects/`는 홈의 목록(`/#t-projects`)으로 302.
 
 컴포넌트별 마크업과 규칙은 `references/components.md`에 있다. 새 부품을 만들기 전에 거기서 먼저 고른다.
 

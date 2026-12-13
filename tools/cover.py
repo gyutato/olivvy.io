@@ -1,11 +1,12 @@
-"""번역글 서재 목록에 쓰는 디더링 표지 SVG를 만든다.
+"""서재 목록(번역글, 프로젝트)에 쓰는 디더링 표지 SVG를 만든다.
 
-사용법: python3 tools/cover.py [down|diagonal] > cover.svg
+사용법: python3 tools/cover.py [down|diagonal|up] > cover.svg
 출력한 <svg>를 public/index.html의 표지 자리(<span class="cover">)에 그대로 넣는다.
 
 글마다 진한 쪽의 방향만 다르게 한다(2026-12-13 결정). 점 크기와 패턴은 모두 같다.
   down      No.01: 위가 진하고 아래로 갈수록 옅어진다
   diagonal  No.02: 왼쪽 위가 진하고 오른쪽 아래로 갈수록 옅어진다
+  up        프로젝트 No.01: 아래가 진하고 위로 갈수록 옅어진다
 
 표지는 30x40칸이다. CSS에서 한 칸을 정수 픽셀(PC 3px, 모바일 2px)로 그려야
 점이 고르게 찍히므로 칸 수를 바꾸면 index.html의 .cover .dither 크기도 같이 바꾼다.
@@ -29,6 +30,8 @@ def cover(direction: str = "down", w: int = 30, h: int = 40) -> str:
                 if direction == "diagonal":
                     # 왼쪽 위 진하게, 오른쪽 아래로 갈수록 옅게. 가로 변화가 커서 칸마다 계산한다
                     return 1 - (xx / (w - 1) + y / (h - 1)) / 2 * 0.95
+                if direction == "up":
+                    return 1 - (1 - y / (h - 1)) * 0.95
                 return start_tone
 
             ink = lambda xx: tone(xx) * 16 > BAYER4[y % 4][xx % 4] + 0.5

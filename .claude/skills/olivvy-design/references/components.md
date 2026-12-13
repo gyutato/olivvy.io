@@ -14,6 +14,7 @@
 7. Refresh flash
 8. 번역글 읽기 화면
 9. 그림 (번역글 도표)
+10. 프로젝트 페이지
 
 ---
 
@@ -74,7 +75,7 @@ e-reader 서재처럼 글마다 표지를 붙인 목록. 줄 전체가 링크다
 ```
 
 - 표지 SVG는 `python3 tools/cover.py`로 만든다. 30x40칸, PC 90x120px(3px/칸), 모바일 60x80px(2px/칸). 칸 수를 바꾸면 CSS 크기도 정수 배율로 같이 바꾼다.
-- 글마다 진한 쪽의 방향만 다르게 한다(2026-12-13 사용자 결정). `python3 tools/cover.py down`은 No.01(위가 진함), `diagonal`은 No.02(왼쪽 위가 진함). 글이 늘면 방향을 하나 더 만든다. 점 크기와 Bayer 패턴은 바꾸지 않는다.
+- 글마다 진한 쪽의 방향만 다르게 한다(2026-12-13 사용자 결정). `python3 tools/cover.py down`은 No.01(위가 진함), `diagonal`은 No.02(왼쪽 위가 진함). `up`은 프로젝트 No.01(아래가 진함). 글이 늘면 방향을 하나 더 만든다. 점 크기와 Bayer 패턴은 바꾸지 않는다.
 - 목록은 최신 글이 위에 온다. `.n` 개수도 같이 고친다.
 - `.kicker`는 Silkscreen이라 **한글을 넣지 않는다**(글리프가 없어 다른 폰트로 섞여 보인다). 저자, 날짜 같은 영문과 숫자만.
 - hover/focus: 줄 전체를 즉시 반전(`background:var(--ink);color:var(--paper)`). 표지는 `currentColor`로 그려서 같이 뒤집히고, 번호 탭은 반대로 뒤집힌다. `.kicker`, `.desc`의 `--mid`는 반전 상태에서 `inherit`로 바꾼다(검정 바탕 위 회색은 안 읽힌다).
@@ -88,6 +89,21 @@ e-reader 서재처럼 글마다 표지를 붙인 목록. 줄 전체가 링크다
 - 위아래 2px 선, 높이 44px 이상(누르기 쉬운 크기). 왼쪽은 Silkscreen 라벨, 오른쪽은 Noto 700 값.
 - hover/focus 반전은 서재 줄과 같다.
 - 공개 링크는 사용자가 준 것만 넣는다. 이메일은 넣지 않기로 했다.
+
+### 최근 활동 (링크 줄 바로 아래)
+
+```html
+<h3 class="sub" id="t-activity" lang="en">Recent activity</h3>
+<ol class="log" aria-labelledby="t-activity">
+<li><a href="/projects/qua/"><time datetime="2026-12-13">2026.12.13</time><span class="kind" lang="en">Project</span><span class="what">QUA</span></a></li>
+</ol>
+```
+
+- 이 사이트에 올라온 것(번역글, 프로젝트)의 기록이다. 날짜와 종류는 Silkscreen(영문과 숫자만), 제목은 Noto 700. 최신이 위. 줄 전체가 그 페이지로 가는 링크이고 hover/focus는 반전.
+- 손으로 쓴다. 글이나 프로젝트를 올릴 때 맨 위에 한 줄을 더한다(`Last refresh`와 같이). 줄이 많아지면 오래된 것부터 뺀다.
+- 줄 사이는 1px `--faint`, 위아래는 2px. 520px 이하에서는 제목이 날짜와 종류 아래 줄로 내려간다.
+- 라벨은 단수 "Recent activity"다(activity는 이 뜻으로는 셀 수 없는 명사로 쓰는 게 보통이다).
+- 2026-12-13 경위: 처음엔 프로젝트 페이지에 QUA의 GitHub commit 목록으로 잘못 넣었다가, 사용자가 "메인페이지에 추가하는 걸 말한거야 이 블로그의 최근활동"이라고 해서 홈으로 옮겼다.
 
 ## 6. 터미널 프롬프트와 배지
 
@@ -146,3 +162,22 @@ e-reader 서재처럼 글마다 표지를 붙인 목록. 줄 전체가 링크다
 - 열이 많은 데이터 그림(예: 6열)은 모바일 폭에서 글자가 너무 작아지므로 같은 숫자를 표로 옮기고, 캡션에 그렇게 했다고 적는다.
 - `<svg>`는 `aria-hidden`, 같은 내용은 `.vh` 문단(원문 alt의 번역)으로 남긴다(P10). 숫자는 원문 alt와 대조한다.
 - SVG는 HTML 안에 있는 것이 원본이다. 그릴 때 쓴 생성 스크립트는 repo에 두지 않았으니 고칠 때는 SVG를 직접 고친다.
+
+## 10. 프로젝트 페이지
+
+`/projects/<slug>/`. 번역글과 달리 쪽 넘김 없이 홈처럼 스크롤하는 한 장이다. 홈과 같은 기기 막대, 섹션 라벨, 링크 줄, refresh flash를 쓰고, 표와 code, pre, 본문 링크는 번역글과 같은 모양이다. 홈의 Projects 서재 줄(4번)에서 들어온다.
+
+```html
+<header class="bar"><a class="home" href="/#t-projects" aria-label="...">olivvy.io</a><span class="gap"></span><time id="clock"></time></header>
+<main class="prose">
+<p class="kicker" lang="en">Project · Questionably Useful Agents</p>
+<h1>QUA</h1>
+<p class="lead">한 문단 소개</p>
+<ul class="links">...</ul>
+<section aria-labelledby="t-layers"><h2 class="label" id="t-layers">...</h2>...</section>
+</main>
+```
+
+- 위 막대 왼쪽 `olivvy.io`는 홈의 프로젝트 목록으로 가는 링크다(한 편짜리 번역글의 이름표와 같은 자리, 같은 반전).
+- 문장은 그 프로젝트의 README에서 가져온다. 지어내지 않는다. README가 바뀌면 손으로 맞춘다.
+- 계층 목록(`ol.layers`): README의 ASCII 흐름도를 옮긴 것. `.layer`는 반전된 번호 칸(Silkscreen 숫자), 이름(900), 설명의 세 칸이고 520px 이하에서는 설명이 이름 아래로 내려간다. `.via`는 칸 사이에 무엇이 넘어가는지 적는 `--mid` 줄(위 선은 1px `--faint`). ASCII 그림을 `<pre>`로 그대로 넣으면 모바일 폭을 넘어서 이렇게 옮겼다.
