@@ -40,7 +40,8 @@ description: olivvy.io(이 repo) 사이트의 디자인 기조, 토큰, 컴포�
 | 무엇 | 어디 | 고치는 법 |
 |---|---|---|
 | 홈페이지 | `public/index.html` | 직접 고친다. CSS와 스크립트가 한 파일에 있다 |
-| 번역글 | `public/blog/translations/<slug>/index.html` | claude.ai artifact의 사본이다. artifact를 `edit_version`으로 고치고 `read_file`(paths)로 다시 받는다. 사본만 고치면 다음 동기화에서 사라진다 |
+| 번역글 1 | `public/blog/translations/context-and-multi-agent/index.html` | claude.ai artifact의 사본이다. artifact를 `edit_version`으로 고치고 `read_file`(paths)로 다시 받는다. 사본만 고치면 다음 동기화에서 사라진다 |
+| 번역글 2부터 | `public/blog/translations/<slug>/index.html` | repo 원본이다(2026-12-13 `unhobbling-agent-harnesses`부터). 직접 고친다. 그림 SVG도 이 파일 안에 있다 |
 | 표지 생성기 | `tools/cover.py` | `python3 tools/cover.py`가 표지 SVG를 출력한다 |
 | 웹서버 설정 | `Caddyfile` | 고친 뒤 `/etc/caddy/Caddyfile`로 설치하고 reload |
 | 기계 검사 | `scripts/check.py` (이 skill 안) | 아래 "마감 점검" 참고 |
@@ -52,8 +53,8 @@ description: olivvy.io(이 repo) 사이트의 디자인 기조, 토큰, 컴포�
 
 ## 토큰
 
-모든 페이지가 같은 값을 쓴다. 번역글 페이지가 artifact 사본이라 공용 CSS 파일로 빼지 않고 페이지마다 같은 값을 둔다.
-값을 바꾸면 두 곳을 같이 바꾼다.
+모든 페이지가 같은 값을 쓴다. 첫 번역글이 artifact 사본이라 공용 CSS 파일로 빼지 않고 페이지마다 같은 값을 둔다.
+값을 바꾸면 모든 페이지(홈과 번역글 하나하나)를 같이 바꾼다.
 
 ```css
 :root{color-scheme:light dark;
@@ -93,7 +94,7 @@ description: olivvy.io(이 repo) 사이트의 디자인 기조, 토큰, 컴포�
 
 **P8. 기기의 틀을 지킨다.** 모든 페이지에 위 상태 표시줄과 아래 막대가 있고, 높이(44px), 선(2px), safe-area 처리가 같다. 시계는 분 단위로만 갱신한다.
 
-**P9. 두 페이지는 같은 기기다.** 홈과 번역글이 같은 토큰, 같은 `--fs` 기준, 같은 막대를 쓴다. 한쪽의 기초 값을 바꾸면 다른 쪽도 바꾼다. 번역글은 artifact를 고친다.
+**P9. 두 페이지는 같은 기기다.** 홈과 번역글이 같은 토큰, 같은 `--fs` 기준, 같은 막대를 쓴다. 한쪽의 기초 값을 바꾸면 다른 쪽도 바꾼다. artifact 사본인 번역글은 artifact를 고친다.
 
 **P10. 접근성은 기본값. (검사: 그림의 이름, 확대)** focus는 `:focus-visible`에 `outline:3px solid var(--ink);outline-offset:2px`(반전되는 줄은 반전 자체가 focus 표시다). 장식용 `<svg>`, `<canvas>`는 `aria-hidden`을 주고 같은 내용을 글자로 남긴다(대문은 숨긴 `.name`). 영어 문단에는 `lang="en"`. 움직임 줄이기 설정을 존중한다. viewport에서 확대를 막지 않는다(`user-scalable=no`, `maximum-scale` 금지).
 
@@ -112,6 +113,9 @@ description: olivvy.io(이 repo) 사이트의 디자인 기조, 토큰, 컴포�
 | 2026-12-12 | 첫 문장에 드래그 선택 같은 반전 강조 | 되돌림 | "그냥 원복해줘" (이유는 말하지 않았다) |
 | 2026-12-12 | 관심사 제목을 평범한 문장으로 | 교체 | "너무 눈에 안 띄어서 이상해". 여러 안 중 터미널 프롬프트를 골랐다 |
 | 2026-12-12 | 관심사 제목 기울이기 | 제안 안 함 | 사용자가 예로 들었지만, Noto Sans KR에 이탤릭이 없어 가짜 이탤릭이 된다(P7) |
+| 2026-12-13 | 번역글 원문 도표(색, 둥근 모서리, 영어 라벨) 처리 | 골랐다 | 네 안(다시 그리기, 회색 변환, 설명 글과 링크, 생략) 중 "사이트 스타일로 다시 그리기". 이유는 따로 말하지 않았다 |
+| 2026-12-13 | 번역글 원문 영상 처리 | 골랐다 | 세 안(정지 그림, 설명 글과 링크, 생략) 중 "정지 그림으로 다시 그리기". 6열 데이터 그림 하나는 모바일에서 글자가 작아져 표로 옮겼고, 미리보기 뒤 그대로 배포하라고 했다 |
+| 2026-12-13 | 두 번째 글의 표지 | 골랐다 | 세 안(방향만 바꾸기, 같은 표지, 글마다 다른 모양) 중 "농도 방향만 바꾸기". No.02는 대각선 |
 
 **기록하는 법.** 사용자가 디자인을 고치거나, 되돌리거나, 같은 지적을 두 번 하거나, 여러 안 중 하나를 고르면
 이 표에 한 줄을 더한다. 날짜와 사용자가 한 말을 그대로 적는다. 사용자가 이유를 말하지 않았으면 그렇다고 적고,
